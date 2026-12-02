@@ -15,7 +15,7 @@ export default defineConfig({
       manifest: {
         name: 'Dental Prep Pro: for INBDE',
         short_name: 'Dental Prep',
-        description: 'INBDE US dental boards exam preparation â€” study smarter',
+        description: 'INBDE US dental boards exam preparation — study smarter',
         theme_color: '#0284c7',
         background_color: '#f0f6ff',
         display: 'standalone',
