@@ -39,7 +39,7 @@ const PROHIBITED_OPTIONS = [
   "neither b nor c"
 ];
 
-const FOREIGN_TERMS_REGEX = /\b(NDEB|AFK|ACJ|OSCE\b|CDA\b|Canadian Dental|Health Canada|Royal College of Dentists|RCDC|CEOD|provincial dental)\b/i;
+const FOREIGN_TERMS_REGEX = /\b(NDEB|AFK|ACJ|OSCE\b|CDA\b|CDAC|RCDSO|CDSA|BCCOHP|ODQ|Canadian Dental|Health Canada|Royal College of Dentists|RCDC|CEOD|provincial dental)\b/i;
 const FDI_TOOTH_REGEX = /#([1-4][1-8]|[5-8][1-5])\b/g;
 
 const letterByIndex = ["A", "B", "C", "D"];
@@ -145,9 +145,9 @@ function auditQuestionStrict(q, subjectId, index, seenStems, seenIds) {
 
   // Check 14: Answer Concordance (Strict)
   // Check for explicit "Option A/B/C/D is correct" or "The correct answer is Option A/B/C/D"
-  const optLetterMatch = exp.match(/\b(?:the\s+correct\s+answer\s+is\s+option\s+([A-D])\b|option\s+([A-D])\s+is\s+the\s+correct\s+answer\b)/i);
+  const optLetterMatch = exp.match(/(?:^\s*Option\s+([A-D])\s+is\s+correct\b|\b(?:the\s+correct\s+answer\s+is\s+option\s+([A-D])\b|option\s+([A-D])\s+is\s+the\s+correct\s+answer\b))/i);
   if (optLetterMatch) {
-    const statedLetter = (optLetterMatch[1] || optLetterMatch[2]).toUpperCase();
+    const statedLetter = (optLetterMatch[1] || optLetterMatch[2] || optLetterMatch[3]).toUpperCase();
     const statedIndex = indexByLetter[statedLetter];
     if (statedIndex !== undefined && statedIndex !== q.correctAnswer) {
       flags.push({
