@@ -156,6 +156,34 @@ function verifyQuestion(q, subjectId, index) {
     issues.push({ type: "OUTDATED_WATERLINE_CFU", msg: "DUWL threshold cites 200 CFU/mL instead of EPA/CDC 500 CFU/mL" });
   }
 
+
+  // 8. Contradictory or duplicate Option A-D references in explanation
+  const caLetter = ['A', 'B', 'C', 'D'][q.correctAnswer];
+  const expText = (q.explanation || '').trim();
+  const incMatches = [...expText.matchAll(/\bOptions?\s+([A-D](?:\s*(?:,|and|&)\s*[A-D])*)\s+(?:is|are)\s+incorrect\b/g)];
+  for (const m of incMatches) {
+    const letters = m[1].match(/[A-D]/g) || [];
+    if (letters.includes(caLetter)) {
+      issues.push({ type: 'CONTRADICTORY_OPTION_REF', msg: `Explanation calls correct answer ${caLetter} incorrect: "${m[0]}"` });
+    }
+  }
+  const corrMatches = [...expText.matchAll(/\bOption\s+([A-D])\s+is\s+(?:the\s+)?correct\b/g)];
+  for (const m of corrMatches) {
+    if (m[1] !== caLetter) {
+      issues.push({ type: 'CONTRADICTORY_OPTION_REF', msg: `Explanation calls ${m[1]} correct instead of ${caLetter}` });
+    }
+  }
+  const dupInc = [...expText.matchAll(/\bOption\s+([A-D])\s+is\s+(?:incorrect|wrong|false|inaccurate)\b/g)].map(m => m[1]);
+  if (dupInc.length !== new Set(dupInc).size) {
+    issues.push({ type: 'DUPLICATE_DISTRACTOR_LETTER', msg: `Repeated distractor letter in explanation: [${dupInc.join(', ')}]` });
+  }
+  if (/The correct answer is \d+\.(?:\s|$)/.test(expText)) {
+    issues.push({ type: 'RAW_INDEX_IN_EXPLANATION', msg: 'Explanation contains raw 0-3 index instead of Option A-D' });
+  }
+  if (q.inbdeReasoningAudit && q.inbdeReasoningAudit.reasonedBestOption && q.inbdeReasoningAudit.reasonedBestOption !== caLetter) {
+    issues.push({ type: 'REASONING_AUDIT_MISMATCH', msg: `correctAnswer ${caLetter} mismatches reasonedBestOption ${q.inbdeReasoningAudit.reasonedBestOption}` });
+  }
+
   return issues;
 }
 let totalIssues = 0;
