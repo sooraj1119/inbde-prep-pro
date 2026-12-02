@@ -332,9 +332,9 @@ async function runTestSuite() {
 
 
   // ----------------------------------------------------
-  // TEST 8: Official JCNDE INBDE Simulated Exam Blueprint & Engine
+  // TEST 8: JCNDE INBDE Simulated Exam Blueprint & Engine
   // ----------------------------------------------------
-  console.log('[8/8] Testing Official JCNDE INBDE Simulated Exam Engine...');
+  console.log('[8/8] Testing JCNDE INBDE Simulated Exam Engine...');
   const fullSecs = getSectionsForMode('full');
   assert(fullSecs.length === 6, `Full INBDE must have 6 sections, got ${fullSecs.length}`);
   assert(fullSecs.map(s => s.questionCount).join(',') === '100,100,100,60,70,70', 'Section counts must match 100,100,100,60,70,70');
@@ -385,7 +385,7 @@ async function runTestSuite() {
   assert(evalPass.correct === 380 && evalPass.total === 500, 'Evaluation counts exact correct/total');
   assert(evalPass.passed === true && evalPass.scaledScore >= 75, '380/500 passes INBDE 75 scaled benchmark');
   assert(evalPass.sectionResults.length === 6, 'Evaluation returns all 6 section summaries');
-  console.log('  ✓ Official JCNDE INBDE 500-item blueprint, sampling, and scoring verified\n');
+  console.log('  ✓ JCNDE INBDE 500-item blueprint, sampling, and scoring verified\n');
 
   console.log('========================================');
   console.log('  ALL 8 RIGOROUS LOGIC TESTS PASSED! 🎉');

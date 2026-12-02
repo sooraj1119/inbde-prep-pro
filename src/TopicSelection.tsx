@@ -158,8 +158,8 @@ export function TopicSelection({ onSelect }: Props) {
                 <h3 style={{ fontSize: 'clamp(1.1rem, 5vw, 1.3rem)', margin: 0, fontWeight: 700 }}>Simulated INBDE Exam</h3>
                 <InfoTooltip
                   title="Simulated INBDE Exam"
-                  subtitle="Official JCNDE 2-Day & Section Format"
-                  description="Simulates the official JCNDE INBDE Prometric exam across all 14 core subjects: 500 items over Day 1 (3×100 standalone + 60 case-based) and Day 2 (2×70 case-based) with strict 105-minute section timers, scheduled breaks, item marking, and post-exam review. Also supports Day 1, Day 2, or Single Section modes."
+                  subtitle="JCNDE 2-Day & Section Format"
+                  description="Simulates the JCNDE INBDE Prometric exam format across all 14 core subjects: 500 items over Day 1 (3×100 standalone + 60 case-based) and Day 2 (2×70 case-based) with strict 105-minute section timers, scheduled breaks, item marking, and post-exam review. Also supports Day 1, Day 2, or Single Section modes."
                   tags={['500 Qs (2-Day)', '105-Min Sections', '14 INBDE Subjects']}
                   variant="light"
                   testId="info-tooltip-mock"
@@ -170,7 +170,7 @@ export function TopicSelection({ onSelect }: Props) {
                   </span>
                 )}
               </div>
-              <p style={{ margin: 0, opacity: 0.9, fontSize: 'clamp(0.85rem, 4vw, 0.95rem)' }}>Day 1 (360 Qs) &amp; Day 2 (140 Qs) | 105-min sections | Official JCNDE timing</p>
+              <p style={{ margin: 0, opacity: 0.9, fontSize: 'clamp(0.85rem, 4vw, 0.95rem)' }}>Day 1 (360 Qs) &amp; Day 2 (140 Qs) | 105-min sections | Standard JCNDE timing</p>
             </div>
           </div>
           <ChevronRight size={22} opacity={0.8} style={{ flexShrink: 0 }} />

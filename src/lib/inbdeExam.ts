@@ -113,7 +113,7 @@ export const INBDE_FULL_BLUEPRINT: InbdeSectionBlueprint[] = [
 export const INBDE_EXAM_MODES: InbdeExamModeOption[] = [
   {
     mode: 'full',
-    title: 'Full Official INBDE (2-Day)',
+    title: 'Full 2-Day INBDE Simulation',
     subtitle: 'Day 1 (100/100/100/60) + Day 2 (70/70) with 105-min sections & scheduled breaks',
     totalQuestions: 500,
     sectionsLabel: '6 Sections × 105 min',
@@ -233,7 +233,7 @@ export interface BuiltInbdeExam {
 }
 
 /**
- * Builds a complete, duplicate-free INBDE simulated exam partitioned into official
+ * Builds a complete, duplicate-free INBDE simulated exam partitioned into standard
  * JCNDE sections with proportional subject sampling and item-type prioritization.
  */
 export function buildInbdeSimulatedExam(

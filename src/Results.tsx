@@ -166,7 +166,7 @@ export function Results({ score, total, onRestart, breakdown, examReviewData }: 
 
         {evalData && (
           <p style={{ margin: '-0.5rem 0 0', fontSize: '0.78rem', color: 'var(--text-secondary)', fontStyle: 'italic' }}>
-            Note: Official JCNDE INBDE reports Pass/Fail at a scaled score of 75; scaled scores shown here are practice estimates.
+            Note: The JCNDE INBDE reports Pass/Fail at a scaled score of 75; scaled scores shown here are practice estimates.
           </p>
         )}
 
