@@ -1265,6 +1265,7 @@ export function Quiz({ topicId, onFinish, onBack }: Props) {
         selectedAnswer={selectedAnswer}
         isAnswered={!isSimulatedMode && selectedAnswer !== null}
         isSimulatedMode={isSimulatedMode}
+        isCaseSection={Boolean(isSimulatedMode && currentSection?.blueprint.itemType === 'case')}
         onSelect={handleSelect}
         isPlayingAudio={isPlayingAudio}
         onToggleAudio={playAudio}

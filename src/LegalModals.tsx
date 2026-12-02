@@ -175,7 +175,7 @@ export const MedicalDisclaimerModal: React.FC<{ isOpen: boolean; onClose: () => 
 
           <h4 style={{ margin: '0.5rem 0 0', color: 'var(--text-primary)' }}>3. No Guarantee of Examination Success or Board Licensure</h4>
           <p>
-            The application, developers, and contributors make <strong>no warranties or guarantees, express or implied, regarding whether any user will pass the INBDE examination</strong>, achieve any specific passing score, or obtain dental certification or licensure in Canada or any other jurisdiction.
+            The application, developers, and contributors make <strong>no warranties or guarantees, express or implied, regarding whether any user will pass the INBDE examination</strong>, achieve any specific passing score, or obtain dental certification or licensure in the United States, Canada, or any other jurisdiction.
           </p>
           <p>
             Examination performance depends entirely upon the individual candidate&rsquo;s diligence, clinical training, education, and examination conditions. The developers disclaim all liability for any direct or indirect costs associated with examination failure, including re-examination registration fees, tutoring expenses, travel costs, or delayed career earnings.
@@ -191,7 +191,7 @@ export const MedicalDisclaimerModal: React.FC<{ isOpen: boolean; onClose: () => 
             <strong>INBDE&reg;</strong> is a registered trademark of the Joint Commission on National Dental Examinations (JCNDE) and the American Dental Association (ADA) (INBDE).
           </p>
           <p>
-            This application is an independent educational tool published by third-party dental educators. It is <strong>not affiliated with, associated with, authorized by, endorsed by, sponsored by, or in any way officially connected to the National Dental Examining Board of Canada (INBDE)</strong>, the Commission on Dental Accreditation of Canada (CDAC), or any of their affiliates. Practice questions are independent simulations and NOT actual confidential or proprietary INBDE exam items.
+            This application is an independent educational tool published by third-party dental educators. It is <strong>not affiliated with, associated with, authorized by, endorsed by, sponsored by, or in any way officially connected to the Joint Commission on National Dental Examinations (JCNDE)</strong>, the American Dental Association (ADA), or any of their affiliates. Practice questions are independent simulations and NOT actual confidential or proprietary INBDE exam items.
           </p>
 
           <h4 style={{ margin: '0.5rem 0 0', color: 'var(--text-primary)' }}>6. Assumption of Risk &amp; Complete Release of Liability</h4>
@@ -298,7 +298,7 @@ export const TermsOfUseModal: React.FC<{ isOpen: boolean; onClose: () => void }>
 
           <h4 style={{ margin: '0.5rem 0 0', color: 'var(--text-primary)' }}>3. Independent Educational Simulation &amp; No Exam Items</h4>
           <p>
-            All questions, clinical scenarios, options, and rationales are synthetic educational simulations formulated independently from authoritative public dental literature. <strong>None of the content consists of actual, leaked, recalled, or confidential past or current examination items from the National Dental Examining Board of Canada (INBDE) or any licensing board.</strong> The Company strictly prohibits candidate recall harvesting.
+            All questions, clinical scenarios, options, and rationales are synthetic educational simulations formulated independently from authoritative public dental literature. <strong>None of the content consists of actual, leaked, recalled, or confidential past or current examination items from the Joint Commission on National Dental Examinations (JCNDE), the American Dental Association (ADA), or any dental licensing board.</strong> The Company strictly prohibits candidate recall harvesting.
           </p>
 
           <h4 style={{ margin: '0.5rem 0 0', color: 'var(--text-primary)' }}>4. Intellectual Property Rights &amp; Restrictions</h4>

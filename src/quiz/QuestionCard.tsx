@@ -1,5 +1,5 @@
 import React from 'react';
-import { Volume2, VolumeX } from 'lucide-react';
+import { Volume2, VolumeX, ClipboardList } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface QuestionCardProps {
@@ -8,9 +8,23 @@ interface QuestionCardProps {
   selectedAnswer: number | null;
   isAnswered: boolean;
   isSimulatedMode?: boolean;
+  isCaseSection?: boolean;
   onSelect: (index: number) => void;
   isPlayingAudio: boolean;
   onToggleAudio: (elementId: string, fallbackText: string) => void;
+}
+
+function splitClinicalPatientBox(text: string): { patientBox: string; leadIn: string } | null {
+  if (!text || !/\b(\d{1,2}-year-old|patient|presents|chief complaint|radiograph|blood pressure|medical history)\b/i.test(text)) {
+    return null;
+  }
+  // Split into sentences while preserving abbreviations like "e.g." or decimals
+  const sentences = text.match(/[^.!?]+(?:\.[0-9]+[^.!?]*)*[.!?:]+/g);
+  if (!sentences || sentences.length < 2) return null;
+  const leadIn = sentences[sentences.length - 1].trim();
+  const patientBox = sentences.slice(0, -1).join(' ').trim();
+  if (patientBox.length < 25 || leadIn.length < 12) return null;
+  return { patientBox, leadIn };
 }
 
 export function QuestionCard({
@@ -19,10 +33,13 @@ export function QuestionCard({
   selectedAnswer,
   isAnswered,
   isSimulatedMode = false,
+  isCaseSection = false,
   onSelect,
   isPlayingAudio,
   onToggleAudio
 }: QuestionCardProps) {
+  const parsedCase = isCaseSection ? splitClinicalPatientBox(question.question) : null;
+
   return (
     <div style={{ position: 'relative', minHeight: isSimulatedMode ? 'auto' : '60vh' }}>
       <AnimatePresence mode="wait">
@@ -34,6 +51,29 @@ export function QuestionCard({
           className="glass-panel"
           style={{ padding: 'clamp(1rem, 5vw, 2.5rem)' }}
         >
+          {parsedCase && (
+            <div
+              data-testid="patient-box-panel"
+              style={{
+                marginBottom: '1.25rem',
+                padding: '0.95rem 1.1rem',
+                borderRadius: 'var(--radius-md)',
+                background: 'var(--surface-hover)',
+                borderLeft: '4px solid var(--accent-color)',
+                borderTop: '1px solid var(--border-color)',
+                borderRight: '1px solid var(--border-color)',
+                borderBottom: '1px solid var(--border-color)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.78rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--accent-color)', marginBottom: '0.45rem' }}>
+                <ClipboardList size={15} /> Patient Box • Clinical Scenario
+              </div>
+              <p style={{ margin: 0, fontSize: 'clamp(0.92rem, 3.6vw, 1.02rem)', lineHeight: 1.55, color: 'var(--text-primary)' }}>
+                {parsedCase.patientBox}
+              </p>
+            </div>
+          )}
+
           <div style={{ marginBottom: '1.5rem', position: 'relative' }}>
             <button
               onClick={() => onToggleAudio('current-question-text', question.question)}
@@ -58,7 +98,7 @@ export function QuestionCard({
             </button>
 
             <h3 id="current-question-text" style={{ fontSize: 'clamp(1.05rem, 4.5vw, 1.3rem)', margin: 0, lineHeight: '1.5', color: 'var(--text-primary)', fontWeight: 600, display: 'inline' }}>
-              {question.question}
+              {parsedCase ? parsedCase.leadIn : question.question}
             </h3>
 
             <div style={{ clear: 'both' }} />

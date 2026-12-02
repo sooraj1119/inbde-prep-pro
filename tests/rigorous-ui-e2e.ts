@@ -271,8 +271,10 @@ async function runAllE2ETests() {
     const optionCount = await optionButtons.count();
     assert(optionCount === 4, `Question has exactly 4 options per board standards (found: ${optionCount})`);
 
-    // Select distractor Option B (index 1) to verify incorrect feedback and tutor explanation sheet
-    await optionButtons.nth(1).click({ force: true });
+    // Select a guaranteed distractor from operative-materials.json[0] to verify incorrect feedback and tutor explanation
+    const opQuestions = JSON.parse(fs.readFileSync(path.join(projectRoot, 'public/questions/operative-materials.json'), 'utf8'));
+    const distractorIdx = ((opQuestions[0]?.correctAnswer ?? 0) + 1) % 4;
+    await optionButtons.nth(distractorIdx).click({ force: true });
 
     // Verify bottom sheet appears with feedback
     const feedbackSheet = page.locator('text=Incorrect');
