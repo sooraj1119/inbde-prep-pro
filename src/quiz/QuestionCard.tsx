@@ -7,6 +7,7 @@ interface QuestionCardProps {
   currentIndex: number;
   selectedAnswer: number | null;
   isAnswered: boolean;
+  isSimulatedMode?: boolean;
   onSelect: (index: number) => void;
   isPlayingAudio: boolean;
   onToggleAudio: (elementId: string, fallbackText: string) => void;
@@ -17,12 +18,13 @@ export function QuestionCard({
   currentIndex,
   selectedAnswer,
   isAnswered,
+  isSimulatedMode = false,
   onSelect,
   isPlayingAudio,
   onToggleAudio
 }: QuestionCardProps) {
   return (
-    <div style={{ position: 'relative', minHeight: '60vh' }}>
+    <div style={{ position: 'relative', minHeight: isSimulatedMode ? 'auto' : '60vh' }}>
       <AnimatePresence mode="wait">
         <motion.div
           key={currentIndex}
@@ -58,7 +60,7 @@ export function QuestionCard({
             <h3 id="current-question-text" style={{ fontSize: 'clamp(1.05rem, 4.5vw, 1.3rem)', margin: 0, lineHeight: '1.5', color: 'var(--text-primary)', fontWeight: 600, display: 'inline' }}>
               {question.question}
             </h3>
-            
+
             <div style={{ clear: 'both' }} />
 
             {question.imageUrl && (
@@ -75,18 +77,37 @@ export function QuestionCard({
               let bg = 'var(--surface-color)';
               let border = '1px solid var(--border-color)';
               let textColor = 'var(--text-primary)';
+              let badgeBg = 'var(--surface-hover)';
+              let badgeColor = 'var(--text-secondary)';
+              let opacity = 1;
 
-              if (isAnswered) {
+              if (isSimulatedMode) {
+                if (idx === selectedAnswer) {
+                  bg = 'rgba(2, 132, 199, 0.14)';
+                  border = '2px solid var(--accent-color)';
+                  textColor = 'var(--text-primary)';
+                  badgeBg = 'var(--accent-color)';
+                  badgeColor = 'white';
+                }
+              } else if (isAnswered) {
                 if (idx === question.correctAnswer) {
                   bg = 'rgba(16, 185, 129, 0.15)';
                   border = '1px solid var(--success-color)';
                   textColor = 'var(--success-color)';
+                  badgeBg = 'var(--success-color)';
+                  badgeColor = 'white';
                 } else if (idx === selectedAnswer) {
                   bg = 'rgba(239, 68, 68, 0.15)';
                   border = '1px solid var(--error-color)';
                   textColor = 'var(--error-color)';
+                  badgeBg = 'var(--error-color)';
+                  badgeColor = 'white';
+                } else {
+                  opacity = 0.35;
                 }
               }
+
+              const isButtonDisabled = !isSimulatedMode && isAnswered;
 
               return (
                 <button
@@ -94,7 +115,7 @@ export function QuestionCard({
                   data-testid={`quiz-option-${idx}`}
                   className="quiz-option-btn"
                   onClick={() => onSelect(idx)}
-                  disabled={isAnswered}
+                  disabled={isButtonDisabled}
                   style={{
                     padding: 'clamp(0.8rem, 3vw, 1.2rem)',
                     borderRadius: 'var(--radius-md)',
@@ -106,23 +127,22 @@ export function QuestionCard({
                     display: 'flex',
                     alignItems: 'center',
                     gap: '1rem',
-                    opacity: isAnswered && idx !== selectedAnswer && idx !== question.correctAnswer ? 0.35 : 1,
-                    cursor: isAnswered ? 'default' : 'pointer',
-                    boxShadow: !isAnswered ? 'var(--shadow-sm)' : 'none',
-                    transition: 'opacity 0.2s ease, background 0.2s ease'
+                    opacity,
+                    cursor: isButtonDisabled ? 'default' : 'pointer',
+                    boxShadow: !isButtonDisabled ? 'var(--shadow-sm)' : 'none',
+                    transition: 'opacity 0.2s ease, background 0.2s ease, border-color 0.2s ease'
                   }}
                 >
                   <div style={{
                     width: '32px', height: '32px', borderRadius: '50%',
-                    background: isAnswered && idx === question.correctAnswer ? 'var(--success-color)' : isAnswered && idx === selectedAnswer ? 'var(--error-color)' : '#f1f5f9',
-                    color: isAnswered && (idx === question.correctAnswer || idx === selectedAnswer) ? 'white' : 'var(--text-secondary)',
-                    display: 'flex',
-                    alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', flexShrink: 0,
-                    fontSize: '0.95rem'
+                    background: badgeBg,
+                    color: badgeColor,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontWeight: 700, flexShrink: 0, fontSize: '0.9rem'
                   }}>
-                    <span translate="no">{String.fromCharCode(65 + idx)}</span>
+                    {String.fromCharCode(65 + idx)}
                   </div>
-                  <span style={{ lineHeight: '1.4' }}>{option}</span>
+                  <span style={{ lineHeight: '1.4', flex: 1 }}>{option}</span>
                 </button>
               );
             })}

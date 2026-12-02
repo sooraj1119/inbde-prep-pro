@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { usePremiumStatus } from './lib/storage';
 import { PaywallModal } from './PaywallModal';
 import { Lock, Crown, Sparkles } from 'lucide-react';
-import { getTopicProgress, getDueSRSQuestions, getMistakes } from './lib/storage';
+import { getTopicProgress, getDueSRSQuestions, getMistakes, getActiveMockExam } from './lib/storage';
 import { loadAllQuestions } from './lib/questionsStore';
 import { InfoTooltip } from './InfoTooltip';
 
@@ -154,18 +154,23 @@ export function TopicSelection({ onSelect }: Props) {
               <Activity size={24} color="white" />
             </div>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.5rem' }}>
-                <h3 style={{ fontSize: 'clamp(1.1rem, 5vw, 1.3rem)', margin: 0, fontWeight: 700 }}>Simulated Mock Exam</h3>
+              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '0.5rem' }}>
+                <h3 style={{ fontSize: 'clamp(1.1rem, 5vw, 1.3rem)', margin: 0, fontWeight: 700 }}>Simulated INBDE Exam</h3>
                 <InfoTooltip
-                  title="Simulated Mock Exam"
-                  subtitle="Simulated INBDE Examination Format"
-                  description="Simulates the INBDE dental boards examination environment. Generates 100 random questions proportionally sampled across all 22 topics, accompanied by a strict 2-hour countdown timer to benchmark pacing, endurance, and score readiness."
-                  tags={['100 Questions', '2.0-Hour Countdown', 'Proportional Topic Split']}
+                  title="Simulated INBDE Exam"
+                  subtitle="Official JCNDE 2-Day & Section Format"
+                  description="Simulates the official JCNDE INBDE Prometric exam across all 14 core subjects: 500 items over Day 1 (3×100 standalone + 60 case-based) and Day 2 (2×70 case-based) with strict 105-minute section timers, scheduled breaks, item marking, and post-exam review. Also supports Day 1, Day 2, or Single Section modes."
+                  tags={['500 Qs (2-Day)', '105-Min Sections', '14 INBDE Subjects']}
                   variant="light"
                   testId="info-tooltip-mock"
                 />
+                {Boolean(getActiveMockExam()?.questions?.length) && (
+                  <span style={{ background: '#ffffff', color: '#1d4ed8', padding: '0.2rem 0.65rem', borderRadius: '20px', fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.03em', textTransform: 'uppercase' }}>
+                    In Progress
+                  </span>
+                )}
               </div>
-              <p style={{ margin: 0, opacity: 0.9, fontSize: 'clamp(0.85rem, 4vw, 0.95rem)' }}>100 random questions | 2.0 hour timer</p>
+              <p style={{ margin: 0, opacity: 0.9, fontSize: 'clamp(0.85rem, 4vw, 0.95rem)' }}>Day 1 (360 Qs) &amp; Day 2 (140 Qs) | 105-min sections | Official JCNDE timing</p>
             </div>
           </div>
           <ChevronRight size={22} opacity={0.8} style={{ flexShrink: 0 }} />

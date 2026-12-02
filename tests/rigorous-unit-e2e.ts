@@ -53,6 +53,14 @@ import {
   setExamDate
 } from '../src/lib/storage';
 import { topics } from '../src/lib/data';
+import {
+  buildInbdeSimulatedExam,
+  evaluateInbdeExam,
+  estimateInbdeScaledScore,
+  getSectionsForMode,
+  isClinicalCaseQuestion,
+  INBDE_PASSING_SCALED_SCORE,
+} from '../src/lib/inbdeExam';
 
 function assert(condition: boolean, msg: string) {
   if (!condition) {
@@ -281,7 +289,7 @@ async function runTestSuite() {
   assert(anatProg.currentIndex === 350, 'Index saved at 350');
   
   const freeAvailable = 100;
-  let resumeIndex = anatProg.currentIndex;
+  const resumeIndex = anatProg.currentIndex;
   if (resumeIndex >= freeAvailable) {
     saveProgress('anatomical-sciences', 0, freeAvailable, 0, false, 0);
   }
@@ -305,7 +313,7 @@ async function runTestSuite() {
 
   const fullTopicTotal = 1500;
   const isPremiumUser = true;
-  let effectiveTotal = isPremiumUser ? fullTopicTotal : 100;
+  const effectiveTotal = isPremiumUser ? fullTopicTotal : 100;
   let newCurrentIndex = 0;
   let newCurrentScore = 0;
 
@@ -322,8 +330,65 @@ async function runTestSuite() {
   assert(dmProg.isFinished === false, 'Quiz is in-progress on the full pool');
   console.log('  ✓ Continuous resume from Question 101 on Premium upgrade verified\n');
 
+
+  // ----------------------------------------------------
+  // TEST 8: Official JCNDE INBDE Simulated Exam Blueprint & Engine
+  // ----------------------------------------------------
+  console.log('[8/8] Testing Official JCNDE INBDE Simulated Exam Engine...');
+  const fullSecs = getSectionsForMode('full');
+  assert(fullSecs.length === 6, `Full INBDE must have 6 sections, got ${fullSecs.length}`);
+  assert(fullSecs.map(s => s.questionCount).join(',') === '100,100,100,60,70,70', 'Section counts must match 100,100,100,60,70,70');
+  assert(fullSecs.every(s => s.durationSeconds === 6300), 'Every section must be strictly 105 minutes (6300s)');
+  assert(fullSecs[0].breakAfterSeconds === 900, 'Break after Sec 1 must be 15 minutes');
+  assert(fullSecs[1].breakAfterSeconds === 1800, 'Break after Sec 2 must be 30 minutes (lunch)');
+  assert(fullSecs[2].breakAfterSeconds === 900, 'Break after Sec 3 must be 15 minutes');
+  assert(fullSecs[3].isDayTransitionAfter === true, 'Sec 4 ends Day 1 and transitions to Day 2');
+  assert(fullSecs[4].breakAfterSeconds === 900, 'Break after Sec 5 must be 15 minutes');
+
+  // Load real 14,000-question bank and build full 500-item exam
+  const allBankQs: any[] = [];
+  for (const t of topics) {
+    const tQs = JSON.parse(fs.readFileSync(path.resolve(`public/questions/${t.id}.json`), 'utf8'));
+    allBankQs.push(...tQs);
+  }
+  const builtFull = buildInbdeSimulatedExam(allBankQs, 'full');
+  assert(builtFull.questions.length === 500, `Full INBDE exam must contain exactly 500 questions, got ${builtFull.questions.length}`);
+  const uniqueIds = new Set(builtFull.questions.map(q => `${q.topicId}-${q.id}`));
+  assert(uniqueIds.size === 500, `All 500 exam items must be unique, got ${uniqueIds.size}`);
+
+  // Verify proportional representation across all 14 INBDE subjects
+  const representedTopics = new Set(builtFull.questions.map(q => q.topicId));
+  assert(representedTopics.size === 14, `Full Pro exam must include all 14 INBDE subjects, got ${representedTopics.size}`);
+
+  // Verify Day 2 case-based sections prioritize clinical vignettes
+  const sec5 = builtFull.sections[4];
+  const sec5Questions = builtFull.questions.slice(sec5.start, sec5.end);
+  const sec5ClinicalRatio = sec5Questions.filter(q => isClinicalCaseQuestion(q.question)).length / sec5Questions.length;
+  assert(sec5ClinicalRatio >= 0.85, `Day 2 case-based Section 5 must prioritize clinical vignettes (ratio: ${sec5ClinicalRatio.toFixed(2)})`);
+
+  // Verify Free-tier scoping (7 unlocked topics) still builds 500 unique questions
+  const freeTopicIds = topics.filter(t => !t.isPremiumOnly).map(t => t.id);
+  const builtFree = buildInbdeSimulatedExam(allBankQs, 'full', freeTopicIds);
+  assert(builtFree.questions.length === 500, `Free-tier Full INBDE exam must build 500 items, got ${builtFree.questions.length}`);
+  assert(builtFree.questions.every(q => freeTopicIds.includes(q.topicId)), 'Free-tier exam must contain zero Pro-locked subjects');
+
+  // Verify scaled score & evaluation math
+  assert(estimateInbdeScaledScore(0, 500) === 50, '0% raw maps to minimum scaled score 50');
+  assert(estimateInbdeScaledScore(350, 500) === INBDE_PASSING_SCALED_SCORE, '70% raw maps to 75 passing standard');
+  assert(estimateInbdeScaledScore(500, 500) === 99, '100% raw maps to max scaled score 99');
+
+  const answers: Record<number, number> = {};
+  for (let i = 0; i < 500; i++) {
+    answers[i] = i < 380 ? builtFull.questions[i].correctAnswer : ((builtFull.questions[i].correctAnswer + 1) % 4);
+  }
+  const evalPass = evaluateInbdeExam(builtFull.questions, answers, builtFull.sections);
+  assert(evalPass.correct === 380 && evalPass.total === 500, 'Evaluation counts exact correct/total');
+  assert(evalPass.passed === true && evalPass.scaledScore >= 75, '380/500 passes INBDE 75 scaled benchmark');
+  assert(evalPass.sectionResults.length === 6, 'Evaluation returns all 6 section summaries');
+  console.log('  ✓ Official JCNDE INBDE 500-item blueprint, sampling, and scoring verified\n');
+
   console.log('========================================');
-  console.log('  ALL 7 RIGOROUS LOGIC TESTS PASSED! 🎉');
+  console.log('  ALL 8 RIGOROUS LOGIC TESTS PASSED! 🎉');
   console.log('========================================\n');
 }
 

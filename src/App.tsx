@@ -25,6 +25,7 @@ import { Stethoscope, LayoutDashboard, LibraryBig, Search, AlertTriangle, Shield
 import { AnimatePresence, motion } from 'framer-motion';
 
 import { topics } from './lib/data';
+import type { InbdeExamReviewData } from './lib/inbdeExam';
 import { hasAcceptedDisclaimer, acceptDisclaimer, logDailyVisit, usePremiumStatus } from './lib/storage';
 import { PaywallModal } from './PaywallModal';
 import { PrivacyPolicyModal, TermsOfUseModal, MedicalDisclaimerModal } from './LegalModals';
@@ -89,6 +90,7 @@ function App() {
   const [totalQuestions, setTotalQuestions] = useState(0);
 
   const [quizBreakdown, setQuizBreakdown] = useState<Record<string, { correct: number; total: number }> | null>(null);
+  const [examReviewData, setExamReviewData] = useState<InbdeExamReviewData | null>(null);
 
   
 
@@ -264,16 +266,12 @@ function App() {
 
 
 
-  const handleQuizFinish = (finalScore: number, total: number, breakdown?: Record<string, { correct: number; total: number }>) => {
-
+  const handleQuizFinish = (finalScore: number, total: number, breakdown?: Record<string, { correct: number; total: number }>, reviewData?: InbdeExamReviewData) => {
     setScore(finalScore);
-
     setTotalQuestions(total);
-
     setQuizBreakdown(breakdown || null);
-
+    setExamReviewData(reviewData || null);
     setQuizFinished(true);
-
   };
 
 
@@ -287,11 +285,9 @@ function App() {
   };
 
   const resetState = () => {
-
     setSelectedTopic(null);
-
     setQuizFinished(false);
-
+    setExamReviewData(null);
     setScore(0);
 
     setTotalQuestions(0);
@@ -757,17 +753,7 @@ function App() {
 
             >
 
-              <Results 
-
-                score={score} 
-
-                total={totalQuestions} 
-
-                onRestart={resetState} 
-
-                breakdown={quizBreakdown}
-
-              />
+              <Results score={score} total={totalQuestions} onRestart={resetState} breakdown={quizBreakdown} examReviewData={examReviewData} />
 
             </motion.div>
 

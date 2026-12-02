@@ -442,6 +442,14 @@ export interface ActiveMockExam {
   currentIndex: number;
   score: number;
   endTime?: number;
+  mode?: 'full' | 'day1' | 'day2' | 'section';
+  sections?: any[];
+  currentSectionIndex?: number;
+  phase?: 'section' | 'break' | 'day_break';
+  userAnswers?: Record<number, number>;
+  markedIndices?: number[];
+  sectionEndTime?: number;
+  breakEndTime?: number;
 }
 
 export const getActiveMockExam = (): ActiveMockExam | null => {
